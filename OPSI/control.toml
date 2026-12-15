@@ -1,13 +1,13 @@
 [Package]
-version = "2"
+version = "1"
 depends = []
 
 [Product]
 type = "LocalbootProduct"
 id = "hwaudit"
-name = "Client Hardwareinventory Windows / Linux / OSX"
+name = "Client Hardwareinventory for Windows, Linux and macOS"
 description = """Hardwareinventarisierung"""
-version = "4.3.3.1"
+version = "4.3.4.0"
 priority = 0
 licenseRequired = false
 productClasses = []

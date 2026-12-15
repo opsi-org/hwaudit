@@ -1,5 +1,26 @@
 # Changelog hwaudit
 
+## [4.3.4.0-1] - 2026-12-15
+
+### Added
+- Add support for macOS arm64 (Jan Schneider <j.schneider@uib.de>)
+- Add product icon (Jan Schneider <j.schneider@uib.de>)
+
+### Removed
+- Remove support for macOS x64 (Jan Schneider <j.schneider@uib.de>)
+
+### Changed
+- Sign and notarize macOS binary (Jan Schneider <j.schneider@uib.de>)
+- Use Python 3.15 (Jan Schneider <j.schneider@uib.de>)
+
+### Fixed
+- Fix registry values, registry query validation, dellexpresscode calculation and WMI queries with namespaces in multiple queries (Jan Schneider <j.schneider@uib.de>)
+- Do not drop numeric zero values and handle non-string values in lists (Jan Schneider <j.schneider@uib.de>)
+- Only strip surrounding quotes from arguments, check for missing arguments and exit with an error code if the audit fails (Jan Schneider <j.schneider@uib.de>)
+- Normalize the host id on all platforms (Jan Schneider <j.schneider@uib.de>)
+- Remove unused dependencies, remove deprecated command execution (Jan Schneider <j.schneider@uib.de>)
+
+
 ## [4.3.3.1-2] - 2026-10-29
 
 ### Changed

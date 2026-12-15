@@ -1,4 +1,4 @@
-image: docker.uib.gmbh/opsi/dev/pybuilder:deb9-py3.13
+image: docker.uib.gmbh/opsi/dev/opsi-builder:deb9
 
 stages:
   - test
@@ -6,19 +6,24 @@ stages:
   - package
   - integration_test
 
-
 lint:
   stage: test
+  tags:
+    - docker
+    - x64
   script:
     - uv run ruff check hwaudit
     - uv run ty check hwaudit
-
+    - uv run pytest tests
 
 linux-pyinstaller:
   stage: build
+  tags:
+    - docker
+    - x64
   script:
     - export UV_PYTHON_PREFERENCE="only-managed"
-    - export UV_PYTHON="3.13"
+    - export UV_PYTHON="3.15-x86_64"
     - export CFLAGS="${CFLAGS//-fstack-clash-protection/}"
     - opsi-dev-cli self upgrade
     - uv self update
@@ -28,18 +33,18 @@ linux-pyinstaller:
     - '[ "$CI_COMMIT_TAG" = "" ] && opsi-dev-cli -l info binary push dist/opsi-hwaudit --prerelease="$CI_JOB_ID"'
     - '[ "$CI_COMMIT_TAG" = "" ] || opsi-dev-cli -l info binary push dist/opsi-hwaudit'
 
-
 windows-pyinstaller:
   stage: build
   tags:
-    - win10-x64
+    - windows
+    - x64
   script:
     - $Env:UV_PYTHON_INSTALL_DIR = "c:\\uv\\python"
     - $Env:UV_CACHE_DIR = "c:\\uv\\cache"
     - $Env:UV_PYTHON_PREFERENCE = "only-managed"
-    - $Env:UV_PYTHON = "3.13-x86_64"
+    - $Env:UV_PYTHON = "3.15-x86_64"
     - $Env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-msvc"
-    - powershell -ExecutionPolicy ByPass -c "irm http://binaryindex.uib.gmbh/development/opsi-dev-tools/windows/x86/installer.ps1 | iex"
+    - powershell -ExecutionPolicy ByPass -c "irm http://binaryindex.uib.gmbh/development/opsi-dev-tools/windows/x64/installer.ps1 | iex"
     - uv sync --frozen
     - uv run opsi-dev-cli -l debug pyinstaller build
     - opsi-dev-cli -l info signserver sign dist\opsi-hwaudit.exe
@@ -47,24 +52,23 @@ windows-pyinstaller:
     - if (! $CI_COMMIT_TAG) {opsi-dev-cli -l info binary push dist\opsi-hwaudit.exe --prerelease="$CI_JOB_ID"}
     - if ($CI_COMMIT_TAG) {opsi-dev-cli -l info binary push dist\opsi-hwaudit.exe}
 
-
-osx-pyinstaller:
+macos-pyinstaller:
   stage: build
   tags:
-    - catalina-x64
+    - macos
+    - arm64
   script:
     - export UV_PYTHON_PREFERENCE="only-managed"
-    - export UV_PYTHON="3.13"
-    - curl http://binaryindex.uib.gmbh/development/opsi-dev-tools/darwin/x64/installer.sh | sh
+    - export UV_PYTHON="3.15-x86_64"
+    - curl http://binaryindex.uib.gmbh/development/opsi-dev-tools/macos/arm64/installer.sh | sh
     - uv self update
     - uv sync --frozen
-    - uv run opsi-dev-cli -l debug pyinstaller build
+    - uv run opsi-dev-cli -l debug pyinstaller build --sign-and-notarize
     - dist/opsi-hwaudit --help
     - '[ "$CI_COMMIT_TAG" = "" ] && opsi-dev-cli -l info binary push dist/opsi-hwaudit --prerelease="$CI_JOB_ID"'
     - '[ "$CI_COMMIT_TAG" = "" ] || opsi-dev-cli -l info binary push dist/opsi-hwaudit'
 
-
-makeopsipackage:
+make-opsi-package:
   stage: package
   script:
     - opsi-dev-cli self upgrade
@@ -85,6 +89,9 @@ makeopsipackage:
 
 test_tagged_manual:
   stage: integration_test
+  tags:
+    - docker
+    - x64
   when: manual
   script:
     - opsi-dev-cli self upgrade
@@ -95,6 +102,9 @@ test_tagged_manual:
 
 test_tagged:
   stage: integration_test
+  tags:
+    - docker
+    - x64
   only:
     - tags
   script:

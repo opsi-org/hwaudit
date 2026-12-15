@@ -1,19 +1,15 @@
-import json
-
 from opsi.logging import get_logger
-from opsi.opsi.service.model.object import AuditHardwareOnHost, serialize
-from opsi.opsi.service.model.type import to_host_id
+from opsi.opsi.service.model.object import AuditHardwareOnHost
 from opsi_legacy.System import hardwarePredefinedInventory
 from opsi_legacy.System.Posix import hardwareExtendedInventory, hardwareInventory
+
+from hwaudit.common import HardwareConfig, to_audit_hardware_on_hosts
 
 logger = get_logger("hwaudit")
 
 
-def get_hwaudit(config: list[dict[str, str]], host_id: str) -> list[AuditHardwareOnHost]:
-	logger.notice("Running hardware inventory")
-	host_id = to_host_id(host_id)
+def get_hwaudit(config: HardwareConfig, host_id: str) -> list[AuditHardwareOnHost]:
 	AuditHardwareOnHost.setHardwareConfig(config)
-	auditHardwareOnHosts = []
 
 	logger.notice("Fetching basic hardware information")
 	info = hardwareInventory(config)
@@ -24,15 +20,4 @@ def get_hwaudit(config: list[dict[str, str]], host_id: str) -> list[AuditHardwar
 	logger.notice("Fetching predefined hardware information")
 	info = hardwarePredefinedInventory(config, info)
 
-	logger.info("Hardware information:\n%s", json.dumps(serialize(info), indent=4))
-
-	for hardwareClass, devices in info.items():
-		if hardwareClass == "SCANPROPERTIES":
-			continue
-		for device in devices:
-			data = {"hardwareClass": hardwareClass}
-			for attribute, value in device.items():
-				data[str(attribute)] = value
-			data["hostId"] = host_id
-			auditHardwareOnHosts.append(AuditHardwareOnHost.fromHash(data))
-	return auditHardwareOnHosts
+	return to_audit_hardware_on_hosts(info, host_id)

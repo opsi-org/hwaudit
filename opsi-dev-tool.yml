@@ -8,9 +8,9 @@ pyinstaller:
     windows:
       - win32api
     linux: []
-    darwin: []
+    macos: []
   extra_args:
-    darwin:
+    macos:
       - --exclude-module
       - tkinter
   scripts:
@@ -19,14 +19,14 @@ pyinstaller:
         - opsi-hwaudit
   before_script:
     linux: []
-    darwin: []
+    macos: []
     windows: []
   data_files: []
   dirname: hwaudit
   locale_install: []
   after_script:
     linux: []
-    darwin: []
+    macos: []
     windows: []
 
 pull-binaries:
@@ -55,12 +55,11 @@ pull-binaries:
     destination: CLIENT_DATA/files/mac/
     extract: true
     post-script: []
-    os: darwin
+    os: macos
     architecture: x64
     version: "~{{version}}"
     branch: development
     server-url: http://binaryindex.uib.gmbh
-
 
 jenkins-test:
   ACTIONREQUEST: setup

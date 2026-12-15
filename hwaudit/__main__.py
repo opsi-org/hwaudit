@@ -1,29 +1,43 @@
 import argparse
 import os
-import re
 import sys
 
 from opsi.logging import DEFAULT_COLORED_FORMAT, LOG_ERROR, TRACE, get_logger, logging_config, secret_filter
 from opsi.opsi.service.client import ServiceClient
 from opsi.opsi.service.model.object import to_json
+from opsi.opsi.service.model.type import to_host_id
 
 from hwaudit import __version__
 
 logger = get_logger("hwaudit")
 
 
+def strip_quotes(value: str) -> str:
+	"""Remove whitespace and quotes that surround the whole value."""
+	value = value.strip()
+	while len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"":
+		value = value[1:-1].strip()
+	return value
+
+
+def normalize_address(address: str) -> str:
+	"""Remove surrounding quotes and append the rpc path to http(s) urls."""
+	address = strip_quotes(address)
+	if address.startswith(("https://", "http://")) and not address.rstrip("/").endswith("/rpc"):
+		address = address.rstrip("/") + "/rpc"
+	return address
+
+
 def init_audit(logFile: str | None) -> tuple[str, ServiceClient]:
 	"""
 	Initialize hardware audit.
 
-	This method parses command line arguments and extracts username, password,
-	host id, address and logfile. Results are wrapped in a dictionary and
-	returned. If --help or --version are specified, it reacts accordingly.
+	This method parses command line arguments, configures logging and creates
+	the service client. If --help or --version are specified, it reacts accordingly.
 
 	:param logFile: Default logfile that is used if nothing is specified in args.
-	:type logFile: str
 
-	:returns: Dictionary containing the configuration for the backend access.
+	:returns: Tuple of host id and service client.
 	"""
 	parser = argparse.ArgumentParser(
 		description="Perform hardware audit on a client and sent the result to an opsi server.", add_help=False
@@ -55,33 +69,28 @@ def init_audit(logFile: str | None) -> tuple[str, ServiceClient]:
 		parser.print_help()
 		sys.exit(0)
 
-	password = opts.password
+	log_file = os.path.expanduser(strip_quotes(opts.logFile)) if opts.logFile else None
 
-	secret_filter.add_secrets(password)
-	logFile = os.path.expanduser(re.sub("""['"]""", "", opts.logFile)) if opts.logFile else None
-
-	logging_config(stderr_format=DEFAULT_COLORED_FORMAT, stderr_level=opts.logLevel, file_level=opts.logLevel, log_file=logFile)
+	logging_config(stderr_format=DEFAULT_COLORED_FORMAT, stderr_level=opts.logLevel, file_level=opts.logLevel, log_file=log_file)
 
 	logger.notice("Starting hardware audit version %s", __version__)
 
-	address = re.sub("""['"]""", "", opts.address)
-
-	if address.startswith("https://"):
-		address = address + "/rpc"
-
-	if not address:
-		logger.critical("Address not set")
+	if not opts.address or not strip_quotes(opts.address):
 		raise RuntimeError("Address not set")
+	address = normalize_address(opts.address)
 
 	host_id = opts.hostid or opts.username
 	username = opts.username or opts.hostid
-
 	if not (username and host_id):
 		raise RuntimeError("Host id and username not set")
 
-	username = re.sub("""['"]""", "", username)
-	password = re.sub("""['"]""", "", password)
-	host_id = re.sub("""['"]""", "", host_id)
+	if not opts.password:
+		raise RuntimeError("Password not set")
+
+	username = strip_quotes(username)
+	password = strip_quotes(opts.password)
+	host_id = to_host_id(strip_quotes(host_id))
+	secret_filter.add_secrets(opts.password, password)
 
 	service_client = ServiceClient(
 		address=address,
@@ -96,15 +105,17 @@ def init_audit(logFile: str | None) -> tuple[str, ServiceClient]:
 	return host_id, service_client
 
 
-def main():
+def main() -> int:
 	"""
 	Main method for hwaudit.
 
 	This method controls the execution flow. Depending on the
 	architecture/platform, different methods are important and called
 	to perform the Hardware Audit.
+
+	:returns: Exit code, 0 on success.
 	"""
-	if sys.platform in ("nt", "win32"):
+	if sys.platform == "win32":
 		from .hwaudit_windows import get_hwaudit
 
 		log_dir = r"C:\opsi.org\tmp"
@@ -115,14 +126,14 @@ def main():
 
 	log_file = os.path.join(log_dir, "hwaudit.log")
 	try:
-		if not os.path.exists(log_dir):
-			os.makedirs(log_dir, exist_ok=True)
+		os.makedirs(log_dir, exist_ok=True)
 	except Exception as err:
 		logger.error("Could not create log directory '%s': %s", log_dir, err, exc_info=True)  # noqa
 		log_file = None
 
 	host_id, service_client = init_audit(log_file)
 	logger.notice("Connecting to service at '%s' as '%s'", service_client.base_url, service_client.username)
+	exit_code = 0
 	with service_client.connection():
 		try:
 			logger.notice("Fetching opsi hw audit configuration")
@@ -138,10 +149,12 @@ def main():
 			if logger.isEnabledFor(TRACE):
 				logger.trace(to_json(audit_hardware_on_hosts))
 			service_client.auditHardwareOnHost_createObjects(audit_hardware_on_hosts)  # ty: ignore[unresolved-attribute]
-		except Exception as err:
-			logger.error(err, exc_info=True)  # noqa
+		except Exception:
+			logger.exception("Hardware audit failed")
+			exit_code = 1
 	logger.notice("Exiting...")
+	return exit_code
 
 
 if __name__ == "__main__":
-	main()
+	sys.exit(main())

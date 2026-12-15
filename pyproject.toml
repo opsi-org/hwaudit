@@ -1,21 +1,14 @@
 [project]
 name = "hwaudit"
-version = "4.3.3.1"
+version = "4.3.4.0"
 description = "opsi hardware audit"
 license = "AGPL-3.0-only"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-	"argparse>=1.4",
-	"python-opsi>=4.3.18,<4.4",
-	"pefile>=2022.8",
-	"bs4>=0.0",
-	"pyzsync>=1.2.6,<1.3",
 	"pywin32>=308; sys_platform == 'win32'",
 	"wmi>=1.5.1; sys_platform == 'win32'",
-	"pywin32-ctypes>=0.2.0; sys_platform == 'win32'",
-	"pywinpty<3.0; sys_platform == 'win32'",
-	"macholib>=1.14; sys_platform == 'darwin'",
+	"python-opsi>=4.3.18,<4.4",
 	"python-opsi-legacy>=4.3.12.0",
 ]
 
