@@ -25,6 +25,11 @@ ShowBitmap "%SCRIPTPATH%\hwaudit.png" "Hardware Inventarisierung"
 
 Switch GetOs
 	Case "Windows_NT"
+		if not (getOSArchitecture = "x86_64")
+			LogError "Architecture not supported: " + getOSArchitecture
+			isFatalError "Architecture not supported: " + getOSArchitecture
+		endif
+
 		set $hw_dir$ = "win"
 		set $hw_bin$ = "opsi-hwaudit.exe"
 		set $hw_bin_path$ = "%programfiles64dir%\opsi.org\hwaudit\"
@@ -33,6 +38,11 @@ Switch GetOs
 	Endcase
 
 	Case "Linux"
+		if not (getOSArchitecture = "x86_64")
+			LogError "Architecture not supported: " + getOSArchitecture
+			isFatalError "Architecture not supported: " + getOSArchitecture
+		endif
+
 		importlib "uib_lin_install"
 		DefVar $result$
 
@@ -59,19 +69,25 @@ Switch GetOs
 	Endcase
 
 	Case "macos"
+		if not (getOSArchitecture = "arm_64")
+			LogError "Architecture not supported: " + getOSArchitecture
+			isFatalError "Architecture not supported: " + getOSArchitecture
+		endif
+
 		set $hw_dir$ = "mac"
 		set $hw_bin_path$ = "/usr/local/bin/"
 		set $command$ = "chmod 755 "+$hw_bin_path$+$hw_bin$
 	Endcase
+
 	DefaultCase
-		LogError "Unknown OS: "+ $OS$
-		isFatalError
+		LogError "OS not supported: " + GetOs
+		isFatalError "OS not supported: " + GetOs
 	Endcase
 Endswitch
-DefVar $logfile$ = $tempdir$+$pathdelim$+"hwaudit.log"
+DefVar $logfile$ = $tempdir$ + $pathdelim$ + "hwaudit.log"
 set $logfile$ = getProductProperty("logfile", $logfile$)
 if ($logfile$ = "") or ($logfile$ = "auto")
-	set $logfile$ = $tempdir$+$pathdelim$+"hwaudit.log"
+	set $logfile$ = $tempdir$ + $pathdelim$ + "hwaudit.log"
 endif
 
 if $force_install$ = "true"
@@ -80,7 +96,7 @@ endif
 
 Files_copy_hwaudit
 
-if not($timeout$  = "notimeout")
+if not($timeout$ = "notimeout")
 	shellInAnIcon_hwaudit winst /TimeOutSeconds $timeout$
 else
 	shellInAnIcon_hwaudit
