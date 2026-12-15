@@ -4,10 +4,8 @@
 
 ### Added
 - Add support for macOS arm64 (Jan Schneider <j.schneider@uib.de>)
+- Add support for Linux arm64 (Jan Schneider <j.schneider@uib.de>)
 - Add product icon (Jan Schneider <j.schneider@uib.de>)
-
-### Removed
-- Remove support for macOS x64 (Jan Schneider <j.schneider@uib.de>)
 
 ### Changed
 - Sign and notarize macOS binary (Jan Schneider <j.schneider@uib.de>)

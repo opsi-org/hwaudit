@@ -11,6 +11,8 @@ from hwaudit import __version__
 
 logger = get_logger("hwaudit")
 
+PASSWORD_ENV_VAR = "HWAUDIT_PASSWORD"
+
 
 def strip_quotes(value: str) -> str:
 	"""Remove whitespace and quotes that surround the whole value."""
@@ -60,7 +62,11 @@ def init_audit(logFile: str | None) -> tuple[str, ServiceClient]:
 		"--username", "-u", help="Username to connect to the service. If nothing is set the value from --hostid will be used."
 	)
 	# Having required=True breaks --help as it exits with exitcode 1
-	parser.add_argument("--password", "-p", help="Password for authentication")
+	parser.add_argument(
+		"--password",
+		"-p",
+		help=f"Password for authentication. Prefer the environment variable {PASSWORD_ENV_VAR}, command line arguments are visible to other users.",
+	)
 	parser.add_argument("--address", "-a", help="Address to connect to. Example: https://server.domain.local:4447")
 
 	opts = parser.parse_args()
@@ -84,13 +90,14 @@ def init_audit(logFile: str | None) -> tuple[str, ServiceClient]:
 	if not (username and host_id):
 		raise RuntimeError("Host id and username not set")
 
-	if not opts.password:
+	raw_password = opts.password or os.environ.get(PASSWORD_ENV_VAR)
+	if not raw_password:
 		raise RuntimeError("Password not set")
 
 	username = strip_quotes(username)
-	password = strip_quotes(opts.password)
+	password = strip_quotes(raw_password)
 	host_id = to_host_id(strip_quotes(host_id))
-	secret_filter.add_secrets(opts.password, password)
+	secret_filter.add_secrets(raw_password, password)
 
 	service_client = ServiceClient(
 		address=address,

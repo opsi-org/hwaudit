@@ -40,6 +40,18 @@ pull-binaries:
     version: "~{{version}}"
     branch: development
     server-url: http://binaryindex.uib.gmbh
+
+  - name: hwaudit
+    server-type: binaryindex
+    destination: CLIENT_DATA/files/linux-arm64/
+    extract: true
+    post-script: []
+    os: linux
+    architecture: arm64
+    version: "~{{version}}"
+    branch: development
+    server-url: http://binaryindex.uib.gmbh
+
   - name: hwaudit
     server-type: binaryindex
     destination: CLIENT_DATA/files/windows-x64/
@@ -50,6 +62,18 @@ pull-binaries:
     version: "~{{version}}"
     branch: development
     server-url: http://binaryindex.uib.gmbh
+
+  - name: hwaudit
+    server-type: binaryindex
+    destination: CLIENT_DATA/files/macos-x64/
+    extract: true
+    post-script: []
+    os: macos
+    architecture: x64
+    version: "~{{version}}"
+    branch: development
+    server-url: http://binaryindex.uib.gmbh
+
   - name: hwaudit
     server-type: binaryindex
     destination: CLIENT_DATA/files/macos-arm64/

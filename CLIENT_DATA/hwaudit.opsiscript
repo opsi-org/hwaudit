@@ -38,7 +38,7 @@ Switch GetOs
 	Endcase
 
 	Case "Linux"
-		if not (getOSArchitecture = "x86_64")
+		if not (getOSArchitecture = "x86_64") and not (getOSArchitecture = "aarch64")
 			LogError "Architecture not supported: " + getOSArchitecture
 			isFatalError "Architecture not supported: " + getOSArchitecture
 		endif
@@ -46,9 +46,13 @@ Switch GetOs
 		importlib "uib_lin_install"
 		DefVar $result$
 
-		set $hw_dir$ = "linux-x64"
+		if getOSArchitecture = "x86_64"
+			set $hw_dir$ = "linux-x64"
+		else
+			set $hw_dir$ = "linux-arm64"
+		endif
 		set $hw_bin_path$ = "/usr/local/bin/"
-		set $command$ = "chmod 755 "+$hw_bin_path$+$hw_bin$
+		set $command$ = "chmod 755 " + $hw_bin_path$ + $hw_bin$
 		message "Checking for missing Unix-Programs"
 		if isOneInstalled(createStringList("lshw")) = "False"
 			message "installing lshw"
@@ -69,14 +73,18 @@ Switch GetOs
 	Endcase
 
 	Case "macos"
-		if not (getOSArchitecture = "arm_64")
+		if not (getOSArchitecture = "x86_64") and not (getOSArchitecture = "arm_64")
 			LogError "Architecture not supported: " + getOSArchitecture
 			isFatalError "Architecture not supported: " + getOSArchitecture
 		endif
 
-		set $hw_dir$ = "macos-arm64"
+		if getOSArchitecture = "x86_64"
+			set $hw_dir$ = "macos-x64"
+		else
+			set $hw_dir$ = "macos-arm64"
+		endif
 		set $hw_bin_path$ = "/usr/local/bin/"
-		set $command$ = "chmod 755 "+$hw_bin_path$+$hw_bin$
+		set $command$ = "chmod 755 " + $hw_bin_path$ + $hw_bin$
 	Endcase
 
 	DefaultCase
@@ -96,10 +104,18 @@ endif
 
 Files_copy_hwaudit
 
-if not($timeout$ = "notimeout")
-	shellInAnIcon_hwaudit winst /TimeOutSeconds $timeout$
+if GetOs = "Windows_NT"
+	if not($timeout$ = "notimeout")
+		shellInAnIcon_hwaudit_windows winst /TimeOutSeconds $timeout$
+	else
+		shellInAnIcon_hwaudit_windows
+	endif
 else
-	shellInAnIcon_hwaudit
+	if not($timeout$ = "notimeout")
+		shellInAnIcon_hwaudit_unix winst /TimeOutSeconds $timeout$
+	else
+		shellInAnIcon_hwaudit_unix
+	endif
 endif
 set $exitcode$ = getLastExitCode
 
@@ -109,7 +125,7 @@ if fileExists ($logfile$)
 endif
 
 if not (($exitcode$ = "0") or ($exitcode$ = "259"))
-	logError "Fatal: hwaudit exit code = "+$exitcode$
+	logError "Fatal: hwaudit exit code = " + $exitcode$
 	isFatalError
 endif
 
@@ -119,7 +135,13 @@ copy $copy_option$ "%SCRIPTPATH%$pathdelim$files$pathdelim$$hw_dir$$pathdelim$$h
 $command$
 del "$logfile$"
 
-[shellInAnIcon_hwaudit]
-echo "$hw_bin_path$$hw_bin$" -u "%opsiserviceUser%" -p "%opsiservicePassword%" -a "%opsiserviceURL%" -l $loglevel$ -f "$logfile$"
-"$hw_bin_path$$hw_bin$" -u "%opsiserviceUser%" -p "%opsiservicePassword%" -a "%opsiserviceURL%" -l $loglevel$ -f "$logfile$"
+; The password is passed in the environment, command line arguments are visible to other users
+[shellInAnIcon_hwaudit_windows]
+set "HWAUDIT_PASSWORD=%opsiservicePassword%"
+"$hw_bin_path$$hw_bin$" -u "%opsiserviceUser%" -a "%opsiserviceURL%" -l $loglevel$ -f "$logfile$"
+exit $?
+
+[shellInAnIcon_hwaudit_unix]
+export HWAUDIT_PASSWORD='%opsiservicePassword%'
+"$hw_bin_path$$hw_bin$" -u "%opsiserviceUser%" -a "%opsiserviceURL%" -l $loglevel$ -f "$logfile$"
 exit $?
