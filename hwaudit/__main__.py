@@ -137,18 +137,18 @@ def main() -> int:
 	with service_client.connection():
 		try:
 			logger.notice("Fetching opsi hw audit configuration")
-			config = service_client.auditHardware_getConfig()  # ty: ignore[unresolved-attribute]
+			config = service_client.auditHardware_getConfig()  # ty: ignore[missing-attribute]
 
 			logger.notice("Running hardware inventory")
 			audit_hardware_on_hosts = get_hwaudit(config=config, host_id=host_id)
 
 			logger.notice("Marking hardware information as obsolete")
-			service_client.auditHardwareOnHost_setObsolete(host_id)  # ty: ignore[unresolved-attribute]
+			service_client.auditHardwareOnHost_setObsolete(host_id)  # ty: ignore[missing-attribute]
 
 			logger.notice("Sending hardware information to service")
 			if logger.isEnabledFor(TRACE):
 				logger.trace(to_json(audit_hardware_on_hosts))
-			service_client.auditHardwareOnHost_createObjects(audit_hardware_on_hosts)  # ty: ignore[unresolved-attribute]
+			service_client.auditHardwareOnHost_createObjects(audit_hardware_on_hosts)  # ty: ignore[missing-attribute]
 		except Exception:
 			logger.exception("Hardware audit failed")
 			exit_code = 1

@@ -17,8 +17,8 @@ lint:
     - export CFLAGS="${CFLAGS//-fstack-clash-protection/}"
     - uv self update
     - uv sync --frozen
-    - uv run ruff check hwaudit
-    - uv run ty check hwaudit
+    - uv run ruff check hwaudit tests
+    - uv run ty check hwaudit tests
     - uv run pytest tests
 
 linux-pyinstaller:

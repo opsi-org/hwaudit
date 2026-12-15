@@ -6,5 +6,5 @@ try:
 except ImportError:
 	# pywintypes is only available on Windows
 	stub = types.ModuleType("pywintypes")
-	stub.com_error = type("com_error", (Exception,), {})  # ty: ignore[unresolved-attribute]
+	stub.com_error = type("com_error", (Exception,), {})  # ty: ignore[missing-attribute]
 	sys.modules["pywintypes"] = stub

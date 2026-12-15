@@ -57,7 +57,7 @@ def make_wmi_objects(conf: HardwareConfig) -> dict[str, Any]:
 
 	# Import wmi only when needed
 	# Import on module level can lead to problems during system startup
-	import wmi  # ty: ignore[unresolved-import]
+	import wmi  # ty: ignore[import-not-found]
 
 	wmis = {}
 	for namespace in namespaces:
@@ -376,7 +376,7 @@ def getWMIProperty(key: str, table: str, condition: str | None = None) -> Any:
 
 	:returns: value containing the reply on the query.
 	"""
-	import wmi  # ty: ignore[unresolved-import]
+	import wmi  # ty: ignore[import-not-found]
 
 	wmi_query = f"Select {key} from {table}"
 	if condition is not None:
