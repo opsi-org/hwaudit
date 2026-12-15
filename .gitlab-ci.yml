@@ -13,7 +13,7 @@ lint:
     - x64
   script:
     - export UV_PYTHON_PREFERENCE="only-managed"
-    - export UV_PYTHON="3.15-x86_64"
+    - export UV_PYTHON="3.14-x86_64"
     - export CFLAGS="${CFLAGS//-fstack-clash-protection/}"
     - uv self update
     - uv sync --frozen
@@ -21,14 +21,14 @@ lint:
     - uv run ty check hwaudit tests
     - uv run pytest tests
 
-linux-pyinstaller:
+linux-x64-pyinstaller:
   stage: build
   tags:
     - docker
     - x64
   script:
     - export UV_PYTHON_PREFERENCE="only-managed"
-    - export UV_PYTHON="3.15-x86_64"
+    - export UV_PYTHON="3.14-x86_64"
     - export CFLAGS="${CFLAGS//-fstack-clash-protection/}"
     - opsi-dev-cli self upgrade
     - uv self update
@@ -38,7 +38,7 @@ linux-pyinstaller:
     - '[ "$CI_COMMIT_TAG" = "" ] && opsi-dev-cli -l info binary push dist/opsi-hwaudit --prerelease="$CI_JOB_ID"'
     - '[ "$CI_COMMIT_TAG" = "" ] || opsi-dev-cli -l info binary push dist/opsi-hwaudit'
 
-windows-pyinstaller:
+windows-x64-pyinstaller:
   stage: build
   tags:
     - windows
@@ -47,7 +47,7 @@ windows-pyinstaller:
     - $Env:UV_PYTHON_INSTALL_DIR = "c:\\uv\\python"
     - $Env:UV_CACHE_DIR = "c:\\uv\\cache"
     - $Env:UV_PYTHON_PREFERENCE = "only-managed"
-    - $Env:UV_PYTHON = "3.15-x86_64"
+    - $Env:UV_PYTHON = "3.14-x86_64"
     - $Env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-msvc"
     - powershell -ExecutionPolicy ByPass -c "irm http://binaryindex.uib.gmbh/development/opsi-dev-tools/windows/x64/installer.ps1 | iex"
     - uv sync --frozen
@@ -57,14 +57,14 @@ windows-pyinstaller:
     - if (! $CI_COMMIT_TAG) {opsi-dev-cli -l info binary push dist\opsi-hwaudit.exe --prerelease="$CI_JOB_ID"}
     - if ($CI_COMMIT_TAG) {opsi-dev-cli -l info binary push dist\opsi-hwaudit.exe}
 
-macos-pyinstaller:
+macos-arm64-pyinstaller:
   stage: build
   tags:
     - macos
     - arm64
   script:
     - export UV_PYTHON_PREFERENCE="only-managed"
-    - export UV_PYTHON="3.15-aarch64"
+    - export UV_PYTHON="3.14-aarch64"
     - curl http://binaryindex.uib.gmbh/development/opsi-dev-tools/macos/arm64/installer.sh | sh
     - uv self update
     - uv sync --frozen

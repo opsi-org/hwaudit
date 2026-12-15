@@ -11,7 +11,7 @@
 
 ### Changed
 - Sign and notarize macOS binary (Jan Schneider <j.schneider@uib.de>)
-- Use Python 3.15 (Jan Schneider <j.schneider@uib.de>)
+- Use Python 3.14 (Jan Schneider <j.schneider@uib.de>)
 
 ### Fixed
 - Fix registry values, registry query validation, dellexpresscode calculation and WMI queries with namespaces in multiple queries (Jan Schneider <j.schneider@uib.de>)

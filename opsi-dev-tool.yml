@@ -32,7 +32,7 @@ pyinstaller:
 pull-binaries:
   - name: hwaudit
     server-type: binaryindex
-    destination: CLIENT_DATA/files/lin/
+    destination: CLIENT_DATA/files/linux-x64/
     extract: true
     post-script: []
     os: linux
@@ -42,7 +42,7 @@ pull-binaries:
     server-url: http://binaryindex.uib.gmbh
   - name: hwaudit
     server-type: binaryindex
-    destination: CLIENT_DATA/files/win/
+    destination: CLIENT_DATA/files/windows-x64/
     extract: true
     post-script: []
     os: windows
@@ -52,11 +52,11 @@ pull-binaries:
     server-url: http://binaryindex.uib.gmbh
   - name: hwaudit
     server-type: binaryindex
-    destination: CLIENT_DATA/files/mac/
+    destination: CLIENT_DATA/files/macos-arm64/
     extract: true
     post-script: []
     os: macos
-    architecture: x64
+    architecture: arm64
     version: "~{{version}}"
     branch: development
     server-url: http://binaryindex.uib.gmbh
